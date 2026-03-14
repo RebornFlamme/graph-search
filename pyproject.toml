@@ -1,0 +1,12 @@
+[project]
+name = "graph-search"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "dash>=4.0.0",
+    "dash-cytoscape>=1.0.2",
+    "numpy>=2.2.6",
+    "qdrant-client>=1.17.1",
+]
