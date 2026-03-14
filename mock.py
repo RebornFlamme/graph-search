@@ -1,6 +1,8 @@
+import random
 from typing import List
 
 from models import Document
+import db
 
 _SAMPLE_TEXTS = [
     "Graph search algorithms traverse nodes and edges to find paths.",
@@ -18,18 +20,21 @@ _SAMPLE_TEXTS = [
 _SAMPLE_AUTHORS = ["Alice Martin", "Bob Chen", "Carol Smith", "David Lee", "Eva Brown"]
 
 
-def mock_search(query: str, params: dict, limit=10) -> List[Document]:
-    import random
-
-    texts = random.choices(_SAMPLE_TEXTS, k=limit)
-
-    results = []
-    for i, text in enumerate(texts):
+def mock_search(
+    query: str,
+    params: dict,
+    limit: int = 10,
+    parent_id: int | None = None,
+    root_id: int | None = None,
+) -> tuple[int, List[Document]]:
+    docs = []
+    for i in range(limit):
         doc = Document()
-        doc.id = random.randint(1000, 9999)
-        doc.chunk = f"chunk_{i}"
-        doc.text = text
         doc.author = random.choice(_SAMPLE_AUTHORS)
-        results.append(doc)
+        doc.text = random.choice(_SAMPLE_TEXTS)
+        doc.chunk = f"chunk_{i}"
+        docs.append(doc)
 
-    return results
+    query_id = db.save_query(query, parent_id=parent_id, root_id=root_id)
+    db.save_results(query_id, docs)  # sets doc.id = result_id on each doc
+    return query_id, docs
